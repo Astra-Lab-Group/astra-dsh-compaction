@@ -99,3 +99,21 @@ export class BackendRegistry {
     return chosen
   }
 }
+
+/**
+ * The provenance suffix of one decision record: who produced the summary, what
+ * it promised, and whatever notation facts a later reader needs. Kept pure so
+ * the record format is testable without a live engine.
+ */
+export function formatProvenance(entry: {
+  id: string
+  capabilities: BackendCapabilities
+  provenance?: Readonly<Record<string, string>>
+}): string {
+  return [
+    `backend=${entry.id}`,
+    `auditable=${String(entry.capabilities.auditable)}`,
+    `lossless=${String(entry.capabilities.lossless)}`,
+    ...Object.entries(entry.provenance ?? {}).map(([key, value]) => `${key}=${value}`),
+  ].join(' ')
+}

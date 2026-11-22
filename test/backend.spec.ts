@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BackendConfigError, BackendRegistry } from '../src/backend.ts'
+import { BackendConfigError, BackendRegistry, formatProvenance } from '../src/backend.ts'
 import type { CompactionBackend } from '../src/backend.ts'
 
 function backend(over: Partial<CompactionBackend> = {}): CompactionBackend {
@@ -42,5 +42,24 @@ describe('the backend registry', () => {
     const r = new BackendRegistry()
     r.register(backend({ id: 'other' }))
     expect(() => r.select(undefined, false)).toThrow(/no lossy backend/)
+  })
+})
+
+describe('the decision record provenance', () => {
+  it('names the producer, its promises and any notation facts', () => {
+    const line = formatProvenance({
+      id: 'babeltele',
+      capabilities: { lossless: false, auditable: false, modelDependent: true },
+      provenance: { promptVersion: 'babeltele/v1', promptDigest: 'abc123' },
+    })
+    expect(line).toBe('backend=babeltele auditable=false lossless=false promptVersion=babeltele/v1 promptDigest=abc123')
+  })
+
+  it('stays minimal when a backend declares nothing beyond its capabilities', () => {
+    const line = formatProvenance({
+      id: 'lossy',
+      capabilities: { lossless: false, auditable: true, modelDependent: true },
+    })
+    expect(line).toBe('backend=lossy auditable=true lossless=false')
   })
 })

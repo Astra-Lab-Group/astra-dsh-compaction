@@ -13,7 +13,7 @@ import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@deepseek-ai/dsh-llm'
 import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { buildRetrievalTool } from './tool.ts'
-import { BackendRegistry } from './backend.ts'
+import { BackendRegistry, formatProvenance } from './backend.ts'
 import type { CompactionBackend } from './backend.ts'
 import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
 import type { CommandId } from '@deepseek-ai/dsh-commands/brand'
@@ -171,13 +171,11 @@ export class BasicCompactionEngine extends CompactionEngine {
     const { ctx } = this
     const logResult = (result: CompactionResult, trigger: string): void => {
       const declared = (this as { provenance?: Readonly<Record<string, string>> }).provenance
-      const provenance = [
-        `backend=${this.backend.id}`,
-        `auditable=${String(this.backend.capabilities.auditable)}`,
-        `lossless=${String(this.backend.capabilities.lossless)}`,
-        ...Object.entries({ ...(this.backend.provenance ?? {}), ...(declared ?? {}) })
-          .map(([key, value]) => `${key}=${value}`),
-      ].join(' ')
+      const provenance = formatProvenance({
+        id: this.backend.id,
+        capabilities: this.backend.capabilities,
+        provenance: { ...(this.backend.provenance ?? {}), ...(declared ?? {}) },
+      })
       ctx.logger.info(
         `compaction (${trigger}): shadowed ${result.shadowedSeqs.length} surface nodes `
         + `(seqs ${result.shadowedRange.start}-${result.shadowedRange.end}, `
