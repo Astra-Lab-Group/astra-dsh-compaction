@@ -13,6 +13,8 @@ import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@deepseek-ai/dsh-llm'
 import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { buildRetrievalTool } from './tool.ts'
+import { BackendRegistry } from './backend.ts'
+import type { CompactionBackend } from './backend.ts'
 import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
 import type { CommandId } from '@deepseek-ai/dsh-commands/brand'
 // Type-only: makes the optional sibling service available to `ctx.get()`.
@@ -125,10 +127,17 @@ export class BasicCompactionEngine extends CompactionEngine {
     maxOverflowRetries: maxOverflowRetriesSchema,
     modelPolicies: z.array(modelPolicy),
     auto: z.boolean(),
+    backend: z.string(),
+    fallbackToLossy: z.boolean(),
   })
 
   /** Resolved and validated compaction configuration. */
   readonly config: ResolvedConfig
+
+  /** Registered backends; the built-in lossy summariser is one of them. */
+  readonly backends = new BackendRegistry()
+  private readonly backend: CompactionBackend
+  private readonly backendFallback: boolean
 
   private readonly warnedPressureConfigTargets = new Set<string>()
   private readonly overflowRetries = new WeakMap<Agent, number>()
@@ -141,6 +150,15 @@ export class BasicCompactionEngine extends CompactionEngine {
     }
     super(ctx)
     this.config = resolveConfig(config)
+    this.backends.register({
+      id: 'lossy',
+      capabilities: { lossless: false, auditable: true, modelDependent: true },
+      summarize: (input, context) => this.summarizeWithDefault(input, context),
+    })
+    const naming = config as { backend?: string; fallbackToLossy?: boolean }
+    this.backend = this.backends.select(naming.backend, naming.backend !== undefined)
+    this.backendFallback = naming.fallbackToLossy !== false
+    for (const tool of this.backend.tools ?? []) ctx.tools.register(tool)
     if (this.config.auto) this._registerAutomaticCompaction()
   }
 
@@ -277,11 +295,36 @@ export class BasicCompactionEngine extends CompactionEngine {
     agent: Agent,
     signal?: AbortSignal,
   ): Promise<SummaryResult> {
+    if (this.backend.id !== 'lossy') {
+      const context = signal === undefined ? { agent } : { agent, signal }
+      try {
+        return await this.backend.summarize(input, context)
+      } catch (error) {
+        if (!this.backendFallback) throw error
+        console.warn(
+          `compaction backend ${this.backend.id} failed; falling back to the lossy default:`,
+          error instanceof Error ? error.message : error,
+        )
+        return this.summarizeWithDefault(input, context)
+      }
+    }
+    return this.summarizeWithDefault(input, signal === undefined ? { agent } : { agent, signal })
+  }
+
+  /** The built-in lossy path: one summarisation call on the routed target. */
+  private async summarizeWithDefault(
+    input: SummarizationInput,
+    context?: { agent?: Agent; signal?: AbortSignal },
+  ): Promise<SummaryResult> {
+    const agent = context?.agent
+    if (agent === undefined) {
+      throw new Error('the lossy backend needs the agent context')
+    }
     const target = conversationTarget(agent)
     const config = target === undefined
       ? this.config
       : resolveTargetPolicy(this.config, target)
-    return summarizeWithLlm(this.ctx, config, input, agent, signal)
+    return summarizeWithLlm(this.ctx, config, input, agent, context?.signal)
   }
 
   /**

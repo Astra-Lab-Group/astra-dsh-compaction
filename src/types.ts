@@ -12,6 +12,12 @@ declare module '@deepseek-ai/dsh-llm/types' {
 
 import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
 
+/** Which registered backend produces replacements; defaults to the built-in lossy one. */
+export interface BackendSelectionConfig {
+  /** Backend id from the registry. Naming an unauditable backend is the explicit opt-in. */
+  backend?: string
+}
+
 /** Policy fields shared by the default policy and exact model overrides. */
 export interface CompactionPolicyConfig {
   /** Window fraction for pressure; capped at context window minus reserved output and `headroomTokens`. Defaults to `0.8`. */
@@ -43,7 +49,7 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 }
 
 /** Basic compaction configuration with an optional exact-target policy table. */
-export interface BasicCompactionConfig extends CompactionPolicyConfig {
+export interface BasicCompactionConfig extends CompactionPolicyConfig, BackendSelectionConfig {
   /** Exact provider/model overrides; duplicate targets fail plugin load. */
   modelPolicies?: ModelCompactPolicyConfig[]
   /** Enable automatic step-boundary pressure and overflow-recovery listeners. Defaults to `true`. */
