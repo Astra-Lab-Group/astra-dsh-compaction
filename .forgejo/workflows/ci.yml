@@ -1,10 +1,9 @@
 name: build and unit gates
 
 on:
+  # Parked until the harness tree is published: the type sources are a sibling
+  # checkout today, which a fresh job container cannot read across repositories.
   workflow_dispatch:
-  push:
-    branches: [development, main]
-  pull_request:
 
 jobs:
   gates:
