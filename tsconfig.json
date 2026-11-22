@@ -58,6 +58,9 @@
       ],
       "@deepseek-ai/dsh-llm/types": [
         "../astra-harness/packages/llm/llm/src/types.ts"
+      ],
+      "@deepseek-ai/dsh-tools": [
+        "../astra-harness/packages/core/tools/src/index.ts"
       ]
     },
     "noEmit": true,

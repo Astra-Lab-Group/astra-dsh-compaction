@@ -19,6 +19,7 @@ export default defineConfig({
       { find: /^@deepseek-ai\/dsh-commands\/brand$/, replacement: ah + 'packages/interaction/commands/src/brand.ts' },
       { find: /^@deepseek-ai\/dsh-commands$/, replacement: ah + 'packages/interaction/commands/src/index.ts' },
       { find: /^@deepseek-ai\/dsh-token-meter$/, replacement: ah + 'packages/llm/token-meter/src/index.ts' },
+      { find: /^@deepseek-ai\/dsh-tools$/, replacement: ah + 'packages/core/tools/src/index.ts' },
       { find: /^@deepseek-ai\/dsh-util-values$/, replacement: ah + 'packages/util/values/src/index.ts' },
       { find: /^@deepseek-ai\/schemastery$/, replacement: ah + 'vendor/schemastery/src/index.ts' },
       { find: /^@deepseek-ai\/cordis$/, replacement: ah + 'vendor/cordis/src/index.ts' },
