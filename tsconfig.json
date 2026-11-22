@@ -1,18 +1,69 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2024",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2024"
+    ],
     "strict": true,
     "exactOptionalPropertyTypes": true,
-    "verbatimModuleSyntax": true,
-    "declaration": true,
-    "declarationDir": "lib/types",
-    "outDir": "lib",
-    "rootDir": "src",
+    "verbatimModuleSyntax": false,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@deepseek-ai/dsh-compaction": [
+        "../astra-harness/packages/compaction/compaction/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-compaction/types": [
+        "../astra-harness/packages/compaction/compaction/src/types.ts"
+      ],
+      "@deepseek-ai/dsh-compaction-tool-result-pruner": [
+        "../astra-harness/packages/compaction/compaction-tool-result-pruner/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-llm": [
+        "../astra-harness/packages/llm/llm/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-llm/message": [
+        "../astra-harness/packages/llm/llm/src/message.ts"
+      ],
+      "@deepseek-ai/dsh-agent": [
+        "../astra-harness/packages/core/agent/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-commands": [
+        "../astra-harness/packages/interaction/commands/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-commands/brand": [
+        "../astra-harness/packages/interaction/commands/src/brand.ts"
+      ],
+      "@deepseek-ai/dsh-token-meter": [
+        "../astra-harness/packages/llm/token-meter/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-util-values": [
+        "../astra-harness/packages/util/values/src/index.ts"
+      ],
+      "@deepseek-ai/schemastery": [
+        "../astra-harness/vendor/schemastery/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/cordis": [
+        "../astra-harness/vendor/cordis/lib/types/index.d.ts"
+      ],
+      "astra-dsh-session": [
+        "../astra-harness/packages/core/session/src/index.ts"
+      ],
+      "astra-dsh-session/types": [
+        "../astra-harness/packages/core/session/src/types.ts"
+      ],
+      "@deepseek-ai/dsh-llm/types": [
+        "../astra-harness/packages/llm/llm/src/types.ts"
+      ]
+    },
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }
