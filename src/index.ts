@@ -128,7 +128,7 @@ export class BasicCompactionEngine extends CompactionEngine {
     modelPolicies: z.array(modelPolicy),
     auto: z.boolean(),
     backend: z.string(),
-    fallbackToLossy: z.boolean(),
+    lossyFallback: z.boolean(),
   })
 
   /** Resolved and validated compaction configuration. */
@@ -155,9 +155,9 @@ export class BasicCompactionEngine extends CompactionEngine {
       capabilities: { lossless: false, auditable: true, modelDependent: true },
       summarize: (input, context) => this.summarizeWithDefault(input, context),
     })
-    const naming = config as { backend?: string; fallbackToLossy?: boolean }
+    const naming = config as { backend?: string; lossyFallback?: boolean }
     this.backend = this.backends.select(naming.backend, naming.backend !== undefined)
-    this.backendFallback = naming.fallbackToLossy !== false
+    this.backendFallback = naming.lossyFallback !== false
     for (const tool of this.backend.tools ?? []) ctx.tools.register(tool)
     if (this.config.auto) this._registerAutomaticCompaction()
   }
