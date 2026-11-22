@@ -35,6 +35,12 @@ export interface CompactionBackend {
   summarize(input: SummarizationInput, context?: BackendContext): Promise<SummaryResult>
   /** Optional extra model-facing tools (the standard tool shape). */
   readonly tools?: readonly ToolDefinition[]
+  /**
+   * Extra facts a decision record must carry for this backend: a prompt
+   * version, a digest, a model id. Empty for a backend whose decoding needs
+   * nothing beyond its id.
+   */
+  readonly provenance?: Readonly<Record<string, string>>
 }
 
 /** Raised when a configuration asks for something the registry cannot honour. */

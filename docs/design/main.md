@@ -42,9 +42,11 @@ interface CompactionBackend {
     readonly modelDependent: boolean
   }
   /** Produce the replacement for one selected range. */
-  summarize(input: SummarizationInput): Promise<SummaryResult>
+  summarize(input: SummarizationInput, context?: BackendContext): Promise<SummaryResult>
   /** Optional additional model-facing tools (standard tools.register shape). */
   readonly tools?: readonly ToolDefinition[]
+  /** Facts the decision record must carry: a prompt version, a digest, a model. */
+  readonly provenance?: Readonly<Record<string, string>>
 }
 ```
 
@@ -54,6 +56,9 @@ Rules:
 2. A backend that is not `auditable` must never be the configured default; the loader refuses to boot with it as the only backend unless the profile says so explicitly.
 3. A backend's tools are additive and standard-shaped: no backend defines a new retrieval interface.
 4. A backend failure falls back to the lossy default only when the default is enabled; otherwise the compaction fails loudly rather than leaving an oversized surface.
+5. **One backend is active at a time.** Several may be loaded — a settings surface can then name the active one — but only the active backend produces new summaries. A session that already carries summaries from an earlier backend keeps them.
+6. **Every decision record names its producer**: backend id, the capability snapshot, and whatever `provenance` the backend declares (a prompt version, a digest, a model id). The record is what makes a later reading honest about which notation it is looking at.
+7. **Expansion is backend-agnostic.** The original events stay in the session log, so any summary can be opened by sequence number through the default retrieval tool even when the backend that wrote it is no longer loaded. Reading a summary *in its own notation* needs that backend; auditing its content never does.
 
 ## Non-goals
 

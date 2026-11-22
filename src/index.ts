@@ -170,10 +170,16 @@ export class BasicCompactionEngine extends CompactionEngine {
   private _registerAutomaticCompaction(): void {
     const { ctx } = this
     const logResult = (result: CompactionResult, trigger: string): void => {
+      const provenance = [
+        `backend=${this.backend.id}`,
+        `auditable=${String(this.backend.capabilities.auditable)}`,
+        `lossless=${String(this.backend.capabilities.lossless)}`,
+        ...Object.entries(this.backend.provenance ?? {}).map(([key, value]) => `${key}=${value}`),
+      ].join(' ')
       ctx.logger.info(
         `compaction (${trigger}): shadowed ${result.shadowedSeqs.length} surface nodes `
         + `(seqs ${result.shadowedRange.start}-${result.shadowedRange.end}, `
-        + `~${result.shadowedTokenCount} tokens)`,
+        + `~${result.shadowedTokenCount} tokens) [${provenance}]`,
       )
     }
 

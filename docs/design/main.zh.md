@@ -42,9 +42,11 @@ interface CompactionBackend {
     readonly modelDependent: boolean
   }
   /** Produce the replacement for one selected range. */
-  summarize(input: SummarizationInput): Promise<SummaryResult>
+  summarize(input: SummarizationInput, context?: BackendContext): Promise<SummaryResult>
   /** Optional additional model-facing tools (standard tools.register shape). */
   readonly tools?: readonly ToolDefinition[]
+  /** Facts the decision record must carry: a prompt version, a digest, a model. */
+  readonly provenance?: Readonly<Record<string, string>>
 }
 ```
 
@@ -54,6 +56,9 @@ interface CompactionBackend {
 2. 非 `auditable` 的后端绝不能被配置为默认；加载器拒绝仅以它为唯一后端启动，除非 profile 显式要求。
 3. 后端的工具是附加的、标准形状的：任何后端都不得定义新的检索接口。
 4. 后端失败仅在默认实现开启时回落到有损默认；否则压缩必须显式失败，而不是留下超大表面。
+5. **同一时刻只有一个活跃后端。** 可以同时加载多个——设置界面因此可以点名当前活跃的那个——但只有活跃后端产生新摘要。若某会话已带有早先后端产生的摘要，它们原样保留。
+6. **每条决策记录标明产出者**：后端 id、能力快照，以及后端声明的 `provenance`（提示词版本、指纹、模型 id）。记录让后来的阅读者对“正在看哪种记法”保持诚实。
+7. **展开与后端无关。** 原始事件始终留在会话日志里，因此任何摘要都能通过默认检索工具按序号打开——即使写下它的后端已不再加载。*按其自身记法*阅读需要那个后端；审计其内容则从不需要。
 
 ## 非目标
 
