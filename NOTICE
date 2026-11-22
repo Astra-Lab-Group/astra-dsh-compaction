@@ -1,0 +1,5 @@
+astra-dsh-compaction
+
+The distribution compaction provider: the ctx.compaction engine, trigger policies, the lossy default backend, and the retrieval tool. Docs: docs/design/.
+
+Code in src/ is derived from the DeepSeek Harness packages/compaction/compaction-basic (AGPL-3.0-or-later), pinned at 0.2.2-rc.3. This package is licensed AGPL-3.0-or-later.
