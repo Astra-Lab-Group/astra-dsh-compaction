@@ -15,7 +15,7 @@ jobs:
         run: |
           git init -q .
           git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
-          git -c http.extraHeader="Authorization: token ***" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git -c http.extraHeader="Authorization: token ${GITHUB_TOKEN}" fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q --detach FETCH_HEAD
           git log --oneline -1
       - name: Start the Guix daemon
