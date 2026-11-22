@@ -23,7 +23,7 @@ jobs:
           # tsconfig maps the host packages to harness sources, so the typecheck
           # needs that tree beside this one, at the distro revision the plugins
           # were written against.
-          git -c http.extraHeader="Authorization: token ${GITHUB_TOKEN}" clone -q --depth 1 --branch ah/v0.1.0-dev.1 \
+          git -c http.extraHeader="${FLEET_GIT_AUTH}" clone -q --depth 1 --branch ah/v0.1.0-dev.1 \
             "${GITHUB_SERVER_URL}/alrcatraz/astra-harness.git" ../astra-harness
           test -f ../astra-harness/packages/compaction/compaction/src/index.ts
       - name: Start the Guix daemon
