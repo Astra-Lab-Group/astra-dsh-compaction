@@ -1,13 +1,14 @@
 name: Release
 
 # A tag is the only trigger. Nothing publishes unless every gate passed, and the
-# npm publish runs in the job that built the artifact: a fresh-checkout publish
-# job uploads an empty lib/ and reports success.
+# publish runs in the job that built the artifact: a fresh-checkout publish job
+# uploads an empty lib/ and reports success.
 #
-# The first publish of this package cannot run here. npm has no pending
-# publisher, so a package that does not yet exist can only be created by a
-# logged-in person; after 0.1.0-alpha.1 exists, the trusted publisher is added on
-# npmjs.com and this workflow owns every later version.
+# Publishing uses OIDC trusted publishing, so no token exists to leak or rotate
+# and the identity allowed to publish is the workflow named on the package's
+# npmjs.com settings. That requires `id-token: write`, and it requires
+# `repository.url` in package.json to name this repository exactly - npm
+# compares them at publish time.
 on:
   push:
     tags: ['v*']
@@ -23,10 +24,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm owns the dependency tree. Naming the version here rather than
+      # inheriting whatever the runner image carries keeps a build from being
+      # made against one package manager and published by another.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
 
       - name: The tag and package.json agree
         run: |
@@ -39,16 +47,16 @@ jobs:
           echo "tag and package.json both say $TAG"
 
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Test
-        run: npm test
+        run: pnpm test
 
       - name: README language pair
         run: python3 scripts/check-pairing.py
@@ -63,21 +71,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+
       - uses: actions/setup-node@v4
         with:
-          # Trusted publishing needs npm >= 11.5.1 on node >= 22.14.0; the
-          # runner's bundled npm is older, so the version is named rather than
-          # inherited.
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
-      - run: npm install -g npm@^11.5.1
-
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       # The packed artifact is what gets uploaded, so the version and the
       # dependency it declares are read back out of the tarball rather than
@@ -85,7 +92,7 @@ jobs:
       - name: Inspect the tarball
         run: |
           mkdir -p dist/npm
-          npm pack --pack-destination dist/npm
+          pnpm pack --pack-destination dist/npm
           TARBALL=$(ls dist/npm/*.tgz)
           echo "packed: $TARBALL"
           tar -xzOf "$TARBALL" package/package.json | node -e '
@@ -102,6 +109,10 @@ jobs:
       - name: Publish
         # A pre-release never claims latest, and the tag decision lives in one
         # place so a manual publish and this workflow cannot disagree.
+        #
+        # The git check is off because the checkout is a detached tag, not a
+        # branch: there is no branch for the check to approve, and the tag was
+        # already refused above if it disagreed with the code.
         run: |
           VERSION=$(node -p "require('./package.json').version")
           case "$VERSION" in
@@ -109,4 +120,4 @@ jobs:
             *)   TAG=latest ;;
           esac
           echo "publishing $VERSION with dist-tag $TAG"
-          npm publish --access public --tag "$TAG" --provenance
+          pnpm publish --access public --tag "$TAG" --no-git-checks
