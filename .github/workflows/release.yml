@@ -1,0 +1,112 @@
+name: Release
+
+# A tag is the only trigger. Nothing publishes unless every gate passed, and the
+# npm publish runs in the job that built the artifact: a fresh-checkout publish
+# job uploads an empty lib/ and reports success.
+#
+# The first publish of this package cannot run here. npm has no pending
+# publisher, so a package that does not yet exist can only be created by a
+# logged-in person; after 0.1.0-alpha.1 exists, the trusted publisher is added on
+# npmjs.com and this workflow owns every later version.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  # Refuse a tag that disagrees with the code, then run the gates. Everything
+  # else depends on this job.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: The tag and package.json agree
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "$PKG" ]; then
+            echo "tag $TAG does not match package.json $PKG" >&2
+            exit 1
+          fi
+          echo "tag and package.json both say $TAG"
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: README language pair
+        run: python3 scripts/check-pairing.py
+
+  # Publishing happens here because the tarball carries build output.
+  publish-npm:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Trusted publishing needs npm >= 11.5.1 on node >= 22.14.0; the
+          # runner's bundled npm is older, so the version is named rather than
+          # inherited.
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm install -g npm@^11.5.1
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # The packed artifact is what gets uploaded, so the version and the
+      # dependency it declares are read back out of the tarball rather than
+      # trusted from the source tree.
+      - name: Inspect the tarball
+        run: |
+          mkdir -p dist/npm
+          npm pack --pack-destination dist/npm
+          TARBALL=$(ls dist/npm/*.tgz)
+          echo "packed: $TARBALL"
+          tar -xzOf "$TARBALL" package/package.json | node -e '
+            let s = ""
+            process.stdin.on("data", d => (s += d)).on("end", () => {
+              const p = JSON.parse(s)
+              console.log("  name:", p.name)
+              console.log("  version:", p.version)
+              console.log("  dependencies:", JSON.stringify(p.dependencies ?? {}))
+              if (!p.name || !p.version) process.exit(1)
+            })
+          '
+
+      - name: Publish
+        # A pre-release never claims latest, and the tag decision lives in one
+        # place so a manual publish and this workflow cannot disagree.
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          case "$VERSION" in
+            *-*) TAG=next ;;
+            *)   TAG=latest ;;
+          esac
+          echo "publishing $VERSION with dist-tag $TAG"
+          npm publish --access public --tag "$TAG" --provenance

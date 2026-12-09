@@ -19,6 +19,18 @@
     "src"
   ],
   "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Astra-Lab-Group/astra-dsh-util-sexp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Astra-Lab-Group/astra-dsh-util-sexp/issues"
+  },
+  "homepage": "https://github.com/Astra-Lab-Group/astra-dsh-util-sexp#readme",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
