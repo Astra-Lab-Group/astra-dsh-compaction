@@ -1,14 +1,14 @@
 name: CI
 
-# Every tool comes from `.guix/manifest.scm`. Nothing is installed by an action:
-# an action that installs a package manager resolves whatever the registry serves
-# that day, so a gate can run against a version nobody chose. The manifest is the
-# one declaration both a local run and this job read.
+# Every tool comes from `.guix/manifest.scm`, reached through
+# `scripts/ci/intoolchain.sh`. Nothing is installed by an action: an action that
+# installs a package manager resolves whatever the registry serves that day, so a
+# gate can run against a version nobody chose.
 #
-# `scripts/ci/fetch-channel.sh` puts the organisation's channel on the load path at
-# the commit `.guix/channel-pin` names. That checkout is fetched input, ignored by
-# git, so a channel bump is a reviewed edit to one file rather than a branch head
-# resolved at build time.
+# The script prepends the system profile to PATH itself. `$GITHUB_PATH` is written
+# for the following step, but in a container job the entrypoint's PATH wins and the
+# addition is lost: measured, `which guix` reported not found while
+# /run/current-system/profile/bin/guix ran correctly when called by path.
 on:
   push:
     branches: [main, development]
@@ -38,38 +38,20 @@ jobs:
         GIT_CONFIG_KEY_0: safe.directory
         GIT_CONFIG_VALUE_0: "*"
     steps:
-      - name: Put the system profile on PATH
-        run: echo "/run/current-system/profile/bin" >> "$GITHUB_PATH"
-
       - uses: actions/checkout@v4
 
-      - name: Fetch the channel this repository pins
-        run: sh scripts/ci/fetch-channel.sh
-
-      # The daemon and its substitute ACL are what let a cold run resolve from the
-      # fleet cache instead of compiling. Without the ACL the daemon rejects every
-      # substitute as unauthenticated, which reads as a slow build rather than as a
-      # configuration mistake.
-      - name: Start the daemon and authorise its keys
-        run: |
-          (guix-daemon --build-users-group=guixbuild --substitute-urls="${SUBSTITUTE_URLS:-https://ci.guix.gnu.org}" \
-             >/tmp/guix-daemon.log 2>&1 < /dev/null &)
-          for k in /gnu/store/*-guix-[0-9]*/share/guix/*.pub; do
-            [ -f "$k" ] || continue
-            guix archive --authorize < "$k"
-          done
 
       - name: Install
-        run: guix shell -L .guix -L .guix/channel -m .guix/manifest.scm -- pnpm install --frozen-lockfile
+        run: sh scripts/ci/intoolchain.sh pnpm install --frozen-lockfile
 
       - name: Build
-        run: guix shell -L .guix -L .guix/channel -m .guix/manifest.scm -- pnpm run build
+        run: sh scripts/ci/intoolchain.sh pnpm run build
 
       - name: Typecheck
-        run: guix shell -L .guix -L .guix/channel -m .guix/manifest.scm -- pnpm run typecheck
+        run: sh scripts/ci/intoolchain.sh pnpm run typecheck
 
       - name: Test
-        run: guix shell -L .guix -L .guix/channel -m .guix/manifest.scm -- pnpm test
+        run: sh scripts/ci/intoolchain.sh pnpm test
 
   # A job of its own: a document failure and a program failure are different
   # facts, and one job reporting both hides which one happened.
