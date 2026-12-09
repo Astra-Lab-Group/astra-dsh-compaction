@@ -17,3 +17,4 @@ lib/
 .env
 .env.*
 AGENTS.local.md
+.guix/channel/
