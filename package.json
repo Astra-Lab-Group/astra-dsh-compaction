@@ -1,7 +1,7 @@
 {
   "name": "@astra-lab-group/astra-dsh-util-sexp",
   "description": "Reader for the data subset of S-expressions: lists, symbols, strings, numbers",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",

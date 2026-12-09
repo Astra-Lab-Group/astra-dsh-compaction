@@ -10,7 +10,7 @@
  * and comments beyond `;` to end of line. A registry that needs them is not data
  * any more, and should be derived through Guile at build time instead.
  *
- * @module @astra-lab-group/astra-dsh-constellation/sexp
+ * @module @astra-lab-group/astra-dsh-util-sexp
  */
 
 /** A parsed node: a list, a symbol, a string, a number, or a boolean. */
