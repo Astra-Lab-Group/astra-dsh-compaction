@@ -15,22 +15,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm owns the dependency tree, so the workflow uses pnpm and records its
+      # version rather than whatever the runner image happens to carry. A second
+      # package manager with its own lockfile would drift from this one, and the
+      # job would then install a tree nobody ran.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
 
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Test
-        run: npm test
+        run: pnpm test
 
   # A job of its own: a document failure and a program failure are different
   # facts, and one job reporting both hides which one happened.
