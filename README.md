@@ -1,55 +1,43 @@
-# astra-dsh-util-sexp
+---
+description: "The distribution compaction provider for Astra Harness: a `ctx.compaction` engine with trigger policies, a closeable lossy default, and a retrieval tool over the shared session query."
+kind: "package-reference"
+---
+
+# astra-dsh-compaction
 
 English | [中文](README.zh.md)
 
-[![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/Astra-Lab-Group/astra-dsh-util-sexp)](https://github.com/Astra-Lab-Group/astra-dsh-util-sexp)
-[![GitHub last commit](https://img.shields.io/github/last-commit/Astra-Lab-Group/astra-dsh-util-sexp)](https://github.com/Astra-Lab-Group/astra-dsh-util-sexp)
-[![Star history](https://api.star-history.com/svg?repos=Astra-Lab-Group/astra-dsh-util-sexp&type=Date)](https://star-history.com/#Astra-Lab-Group/astra-dsh-util-sexp&Date)
+## Summary
 
-## Description
 
-Reads and writes the data subset of S-expressions: lists, symbols, strings,
-numbers and booleans. It is the form Astra Harness uses for its configuration
-documents, and it exists so a consumer can carry a Scheme-shaped document
-without shipping a Scheme interpreter.
+The distribution compaction provider for Astra Harness: a `ctx.compaction` engine with trigger policies, a closeable lossy default, and a retrieval tool over the shared session query.
 
-Quote forms, vectors, characters, reader macros and block comments are
-deliberately unsupported; the boundary is written in
-[docs/design/sexp.md](docs/design/sexp.md).
+The toolchain is the distribution manifest: `guix shell -m ../astra-harness/.guix/manifest.scm`.
 
-## Quick Start
+See `docs/design/` for the contract (English and Chinese).
+## Table of Contents
 
-```bash
-npm install @astra-lab-group/astra-dsh-util-sexp
-```
+## Dev Note
 
-## Usage
+Developed in-tree: build and test with the repository's standard workflow (`pnpm run build`, `pnpm run test`); see the root README and AGENTS.md for the loop.
 
-```ts
-import { readAll, writeAll, sym, str } from '@astra-lab-group/astra-dsh-util-sexp'
+## Model Experience
 
-const forms = [['connection', ['id', sym('local')], ['url', str('http://127.0.0.1:9901')]]
-const text = writeAll(forms)   // (connection (id local) (url "http://127.0.0.1:9901"))
-const back = readAll(text)     // the same structure
-```
+### Request context and condition
 
-Reading and writing are symmetric. For the full surface - `head`, `textOf`,
-`isSymbol`, `isString` - see [docs/design/sexp.md](docs/design/sexp.md).
+#### What the model sees
 
-## Development
+The session surface after compaction: the backend's summary in its own notation, replacing the shadowed nodes it was computed from. `ctx.compaction` decides when that swap happens, and the summary's wording is data-dependent — this package owns its shape, not its words.
 
-```bash
-npm install
-npm test
-npm run build
-```
+#### Token effect
 
-## Contributing
+Capped by design: the summary replaces shadowed nodes, trading a longer history for a bounded one, and the trigger policy decides when that trade happens.
 
-Open a pull request against `development`; `main` accepts pull requests only.
-Both branches run the same checks before a merge.
+#### KV Cache effect
 
-## Licence
+Replacing earlier request tokens invalidates reuse from the first shadowed node onward; a session that already carries summaries from an earlier backend keeps them, and that switch point is where the prefix stops being reusable.
 
-AGPL-3.0-or-later - see [LICENSE](LICENSE).
+## Known Limitations and Deferred Work
+
+- **Lossy by default** — the default backend discards detail the summary does not carry; a lossless digest lives in the companion lcm package.
+- **One backend active at a time** — several may be loaded so a settings surface can name the active one, but only the active backend produces new summaries.

@@ -1,52 +1,44 @@
-# astra-dsh-util-sexp
+---
+description: "Astra Harness 的发行版压缩提供方：带触发策略的 `ctx.compaction` 引擎、可关闭的有损默认实现，以及建立在共享会话查询之上的检索工具。"
+kind: "package-reference"
+---
+
+# astra-dsh-compaction
 
 [English](README.md) | 中文
 
-[![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/Astra-Lab-Group/astra-dsh-util-sexp)](https://github.com/Astra-Lab-Group/astra-dsh-util-sexp)
-[![GitHub last commit](https://img.shields.io/github/last-commit/Astra-Lab-Group/astra-dsh-util-sexp)](https://github.com/Astra-Lab-Group/astra-dsh-util-sexp)
-[![Star history](https://api.star-history.com/svg?repos=Astra-Lab-Group/astra-dsh-util-sexp&type=Date)](https://star-history.com/#Astra-Lab-Group/astra-dsh-util-sexp&Date)
+## 概述
 
-## 描述
 
-读写 S-expression 的数据子集：列表、符号、字符串、数字与布尔值。它是 Astra Harness
-配置文档所采用的形式，存在的理由是让消费方能够携带 Scheme 形态的文档，而不必随身
-携带 Scheme 解释器。
+Astra Harness 的发行版压缩提供方：带触发策略的 `ctx.compaction` 引擎、可关闭的有损默认实现，以及建立在共享会话查询之上的检索工具。
 
-引号形式、向量、字符、reader 宏与块注释被刻意排除；边界写在
-[docs/design/sexp.md](docs/design/sexp.md)。
+工具链就是发行版清单：`guix shell -m ../astra-harness/.guix/manifest.scm`。
 
-## 快速开始
+契约见 `docs/design/`（中英双语）。
+## 目录
 
-```bash
-npm install @astra-lab-group/astra-dsh-util-sexp
-```
+## 开发备注
 
-## 用法
+树内开发：用仓库的标准工作流构建与测试（`pnpm run build`、`pnpm run test`）；循环流程见根 README 和 AGENTS.md。
 
-```ts
-import { readAll, writeAll, sym, str } from '@astra-lab-group/astra-dsh-util-sexp'
+## 模型体验
 
-const forms = [['connection', ['id', sym('local')], ['url', str('http://127.0.0.1:9901')]]
-const text = writeAll(forms)   // (connection (id local) (url "http://127.0.0.1:9901"))
-const back = readAll(text)     // 同一个结构
-```
+### 请求上下文与条件
 
-读与写是对称的。完整表面 —— `head`、`textOf`、`isSymbol`、`isString` —— 见
-[docs/design/sexp.md](docs/design/sexp.md)。
+#### 模型看到什么
 
-## 开发
+压缩之后的会话表面：后端以其自身记法给出的摘要，替换成它所计算自的那些被遮蔽节点。`ctx.compaction` 决定这次替换何时发生，摘要的措辞依赖数据——本包拥有它的形状，而非它的措辞。
 
-```bash
-npm install
-npm test
-npm run build
-```
+#### Token 效应
 
-## 参与贡献
+设计上封顶：摘要替换被遮蔽节点，用有界的历史换掉更长的历史，触发策略决定何时做这笔交换。
 
-向 `development` 提交 pull request；`main` 只接受 pull request。合并前两条分支跑同一套检查。
+#### KV Cache 效应
 
-## 许可证
+替换更早的请求令牌会使复用从第一个被遮蔽节点起失效；已携带更早后端摘要的会话会保留它们，而那个切换点正是前缀停止可复用之处。
 
-AGPL-3.0-or-later —— 见 [LICENSE](LICENSE)。
+
+## 已知限制与延后工作
+
+- **默认有损** — 默认后端丢弃摘要未携带的细节；无损摘要在伴随的 lcm 包中。
+- **同时只有一个活跃后端** — 可以加载多个以便设置表面点名活跃者，但只有活跃后端产出新摘要。

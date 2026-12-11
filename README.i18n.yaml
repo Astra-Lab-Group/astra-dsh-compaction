@@ -5,30 +5,26 @@
 # re-recorded.
 
 pairs:
-  - en: Description
-    zh: 描述
-  - en: Quick Start
-    zh: 快速开始
-  - en: Usage
-    zh: 用法
-  - en: Development
-    zh: 开发
-  - en: Contributing
-    zh: 参与贡献
-  - en: Licence
-    zh: 许可证
+  - en: Summary
+    zh: 概述
+  - en: Table of Contents
+    zh: 目录
+  - en: Dev Note
+    zh: 开发备注
+  - en: Model Experience
+    zh: 模型体验
+  - en: Known Limitations and Deferred Work
+    zh: 已知限制与延后工作
 en:
-  Description: 6b2ffc0d89cd4121
-  Quick Start: a99dfdfa32021b68
-  Usage: e48c321ac20e3691
-  Development: b4a21f0c5926320d
-  Contributing: 2dc5e2a2a8873475
-  Licence: d56ffbb29b3f9430
+  Summary: c66ba2c2f1ab9652
+  Table of Contents: 8f69bcfd17f83a13
+  Dev Note: 5947afee0c31789c
+  Model Experience: b5fa079525d174fc
+  Known Limitations and Deferred Work: acd3fe4298b9adfe
 
 zh:
-  描述: 3e6d1de5d8a073ce
-  快速开始: 906aa5d8443d7a9e
-  用法: d176a862b96f6734
-  开发: 60263509de266978
-  参与贡献: 9bb2aa3fb7e6b7c7
-  许可证: 6e1807d0e4a193d5
+  概述: d3655a326f65408c
+  目录: e7ed18deb4d03ba4
+  开发备注: a90f2fb208e563a7
+  模型体验: 09bfec3e2fc3f9e0
+  已知限制与延后工作: 9da05835f8aa762a

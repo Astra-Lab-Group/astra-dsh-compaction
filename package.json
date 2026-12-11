@@ -1,46 +1,65 @@
 {
-  "name": "@astra-lab-group/astra-dsh-util-sexp",
-  "description": "Reader for the data subset of S-expressions: lists, symbols, strings, numbers",
-  "version": "0.1.0-alpha.2",
+  "name": "@astra-lab-group/astra-dsh-compaction",
+  "version": "0.1.0-alpha.1",
   "type": "module",
-  "main": "lib/index.js",
+  "main": "lib/types/index.js",
   "types": "lib/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./lib/types/index.d.ts",
-      "default": "./lib/index.js"
+      "default": "./lib/types/index.js"
+    },
+    "./summary": {
+      "types": "./lib/types/summarizer.d.ts",
+      "default": "./lib/types/summarizer.js"
     },
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
   "files": [
-    "lib/**/*.js",
+    "lib/types/**/*.js",
     "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
     "src"
   ],
   "license": "AGPL-3.0-or-later",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Astra-Lab-Group/astra-dsh-util-sexp.git"
-  },
-  "bugs": {
-    "url": "https://github.com/Astra-Lab-Group/astra-dsh-util-sexp/issues"
-  },
-  "homepage": "https://github.com/Astra-Lab-Group/astra-dsh-util-sexp#readme",
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
+  "dependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/schemastery": "^3.19.0",
+    "@deepseek-ai/dsh-compaction": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-llm": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-tools": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-util-values": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-agent": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-commands": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-token-meter": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-compaction-basic": "^0.2.3-alpha.4",
+    "@deepseek-ai/dsh-compaction-tool-result-pruner": "^0.2.3-alpha.4",
+    "astra-dsh-session": "^0.1.0-alpha.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "astra-dsh-session": "^0.1.0-alpha.3"
+  },
+  "description": "Context compaction for the Astra harness: region tracking, summarization backends, and the compaction tool.",
   "devDependencies": {
+    "@types/node": "^24.0.0",
     "typescript": "5.9.3",
     "vitest": "3.2.4"
   },
-  "engines": {
-    "node": ">=22"
-  }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Astra-Lab-Group/astra-dsh-compaction.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Astra-Lab-Group/astra-dsh-compaction/issues"
+  },
+  "homepage": "https://github.com/Astra-Lab-Group/astra-dsh-compaction#readme"
 }

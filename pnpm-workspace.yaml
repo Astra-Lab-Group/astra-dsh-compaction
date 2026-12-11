@@ -14,3 +14,15 @@
 # else is listed - the allowlist stays as small as the tree allows.
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  # Our own package, published minutes ago by this very pipeline — the release
+  # age policy exists for third-party supply chain, not for our own alphas.
+  - astra-dsh-session
+# The AH fork boundary: upstream @deepseek-ai/* packages type their session
+# surface against @deepseek-ai/dsh-session, while this package (and the harness
+# it runs in) uses the forked astra-dsh-session. Without this redirect every
+# session-typed API becomes two nominally distinct classes and the package does
+# not typecheck. AH's own workspace provides the same redirect, so the override
+# matches the runtime the package is composed into.
+overrides:
+  "@deepseek-ai/dsh-session": "npm:astra-dsh-session@0.1.0-alpha.3"
