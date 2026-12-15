@@ -16,7 +16,7 @@ import { buildRetrievalTool } from './tool.ts'
 import { BackendRegistry, formatFacts } from './backend.ts'
 import type { CompactionBackend } from './backend.ts'
 import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
+import type { CommandId } from '@deepseek-ai/dsh-commands/brand'
 // Type-only: makes the optional sibling service available to `ctx.get()`.
 import type {} from '@deepseek-ai/dsh-compaction-tool-result-pruner'
 import {

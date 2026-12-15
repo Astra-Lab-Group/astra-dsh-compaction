@@ -9,6 +9,8 @@ pairs:
     zh: 概述
   - en: Table of Contents
     zh: 目录
+  - en: Upstream compatibility
+    zh: 上游兼容性
   - en: Dev Note
     zh: 开发备注
   - en: Model Experience
@@ -18,6 +20,7 @@ pairs:
 en:
   Summary: c66ba2c2f1ab9652
   Table of Contents: 8f69bcfd17f83a13
+  Upstream compatibility: ff8b58235b85208f
   Dev Note: 5947afee0c31789c
   Model Experience: b5fa079525d174fc
   Known Limitations and Deferred Work: acd3fe4298b9adfe
@@ -25,6 +28,7 @@ en:
 zh:
   概述: d3655a326f65408c
   目录: e7ed18deb4d03ba4
+  上游兼容性: 38759203b6b5108c
   开发备注: a90f2fb208e563a7
   模型体验: 09bfec3e2fc3f9e0
   已知限制与延后工作: 9da05835f8aa762a

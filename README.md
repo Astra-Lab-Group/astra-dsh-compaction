@@ -17,6 +17,18 @@ The toolchain is the distribution manifest: `guix shell -m ../astra-harness/.gui
 See `docs/design/` for the contract (English and Chinese).
 ## Table of Contents
 
+## Upstream compatibility
+
+`@astra-lab-group/astra-dsh-compaction` is this harness's replacement for the
+upstream compaction provider. Each harness release locks the upstream version
+it was last synced from — this one is `0.2.2-rc.3`, the version the in-tree
+package still carries — and this package declares the upstream range it has
+been verified against: **`>=0.2.2-rc.3 <=0.2.2-rc.5`**, the whole `0.2.2-rc`
+line. Dependency edges pin the base release (`0.2.2-rc.3`), so one copy of
+each upstream package resolves in the tree. The `0.2.3-alpha` line is outside
+the range, so the range moves only when a harness release re-syncs and
+re-verifies it.
+
 ## Dev Note
 
 Developed in-tree: build and test with the repository's standard workflow (`pnpm run build`, `pnpm run test`); see the root README and AGENTS.md for the loop.
