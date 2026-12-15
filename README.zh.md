@@ -17,6 +17,15 @@ Astra Harness 的发行版压缩提供方：带触发策略的 `ctx.compaction` 
 契约见 `docs/design/`（中英双语）。
 ## 目录
 
+## 上游兼容性
+
+`@astra-lab-group/astra-dsh-compaction` 是本 harness 对上游压缩提供方的替代
+实现。每次 harness 发版都会锁定上次同步的上游版本——本版锁定 `0.2.2-rc.3`
+（树内包仍带着该版本号）——并在包中声明已验证过的上游范围：
+**`>=0.2.2-rc.3 <=0.2.2-rc.5`**，即整个 `0.2.2-rc` 线。本包的上游依赖边
+钉在基底版本（`0.2.2-rc.3`），树内每个上游包只解析出一份。`0.2.3-alpha` 线
+不在范围内，因此该范围只在 harness 发版重新同步并复验后才会移动。
+
 ## 开发备注
 
 树内开发：用仓库的标准工作流构建与测试（`pnpm run build`、`pnpm run test`）；循环流程见根 README 和 AGENTS.md。
