@@ -24,5 +24,17 @@ minimumReleaseAgeExclude:
 # session-typed API becomes two nominally distinct classes and the package does
 # not typecheck. AH's own workspace provides the same redirect, so the override
 # matches the runtime the package is composed into.
+#
+# The rest of the family pins the base release the harness still carries
+# (0.2.2-rc.3). astra-dsh-session declares its own edges on 0.2.2-rc.5, and
+# without these the tree resolves two copies of the same upstream package —
+# the duplicate-instance failure the redirect above exists to prevent.
 overrides:
-  "@deepseek-ai/dsh-session": "npm:astra-dsh-session@0.1.0-alpha.3"
+  "@deepseek-ai/dsh-session": "npm:astra-dsh-session@0.1.0-alpha.5"
+  "@deepseek-ai/dsh-brand": "0.2.2-rc.3"
+  "@deepseek-ai/dsh-llm": "0.2.2-rc.3"
+  "@deepseek-ai/dsh-scope": "0.2.2-rc.3"
+  "@deepseek-ai/dsh-timeout": "0.2.2-rc.3"
+  "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.3"
+  "@deepseek-ai/dsh-util-crypto": "0.2.2-rc.3"
+  "@deepseek-ai/dsh-util-values": "0.2.2-rc.3"

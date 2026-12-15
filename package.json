@@ -1,6 +1,6 @@
 {
   "name": "@astra-lab-group/astra-dsh-compaction",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "main": "lib/types/index.js",
   "types": "lib/types/index.d.ts",
@@ -31,24 +31,29 @@
   "dependencies": {
     "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/schemastery": "^3.19.0",
-    "@deepseek-ai/dsh-compaction": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-llm": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-tools": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-util-values": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-agent": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-commands": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-token-meter": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-compaction-basic": "^0.2.3-alpha.4",
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": "^0.2.3-alpha.4",
-    "astra-dsh-session": "^0.1.0-alpha.3"
+    "@deepseek-ai/dsh-compaction": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-util-values": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-agent": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-commands": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-token-meter": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-compaction-basic": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-compaction-tool-result-pruner": "0.2.2-rc.3",
+    "astra-dsh-session": "^0.1.0-alpha.5"
   },
   "publishConfig": {
     "access": "public"
   },
   "peerDependencies": {
-    "astra-dsh-session": "^0.1.0-alpha.3"
+    "astra-dsh-session": "^0.1.0-alpha.5"
   },
   "description": "Context compaction for the Astra harness: region tracking, summarization backends, and the compaction tool.",
+  "upstream": {
+    "package": "@deepseek-ai/dsh-compaction",
+    "synced": "0.2.2-rc.3",
+    "compat": ">=0.2.2-rc.3 <=0.2.2-rc.5"
+  },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "5.9.3",
