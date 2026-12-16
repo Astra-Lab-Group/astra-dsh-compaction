@@ -4,16 +4,6 @@ All notable changes to this package are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0-alpha.4] — 2026-12-15
-
-### Fixed
-
-- The manifest declares the host range it was verified against as
-  `engines.dsh` (`>=0.2.2-rc.3 <=0.2.2-rc.5`). The harness checks a plugin's
-  `engines.dsh` first and falls back to its DSH peer ranges; the fork's own
-  `astra-dsh-session` peer is not a DSH version, so without the declaration a
-  harness on `0.2.2-rc.3` refused to mount the package.
-
 ## [0.1.0-alpha.3] — 2026-12-15
 
 ### Fixed
