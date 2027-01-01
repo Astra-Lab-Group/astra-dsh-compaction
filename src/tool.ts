@@ -1,5 +1,5 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { Session, SessionSeq } from 'astra-dsh-session'
+import type { Session, SessionSeq } from '@astra-lab-group/astra-dsh-session'
 
 /**
  * The default retrieval tool: what compaction shadowed, and the original
